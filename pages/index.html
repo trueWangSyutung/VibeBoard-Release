@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VibeBoard 将本机 AI 工具的会话状态和用量同步到桌面小屏。">
+  <title>VibeBoard · AI 状态屏</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="shell top">
+    <a class="wordmark" href="./"><span aria-hidden="true"></span>VibeBoard</a>
+    <a class="guide-link" href="#setup">连接指南</a>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">桌面上的<br>AI 会话状态屏</h1>
+        <p>通过 USB 将本机智能体的运行状态、待处理提醒和每日用量同步到小屏。</p>
+        <a class="download" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/VibeBoard.exe">下载 Windows EXE <span aria-hidden="true">↓</span></a>
+        <p class="note">Windows x64 · 单文件运行 · 内置 Python 运行时</p>
+      </div>
+      <div class="screen" aria-hidden="true">
+        <div class="screen-top"><span><i></i> USB 已连接</span><span>VibeBoard</span></div>
+        <div class="screen-body">
+          <div class="sessions">
+            <div class="session selected"><strong>Codex</strong><small>执行工具</small></div>
+            <div class="session"><strong>WorkBuddy</strong><small>已完成</small></div>
+            <div class="session"><strong>DeepSeek Harness</strong><small>等待输入</small></div>
+          </div>
+          <div class="detail">
+            <span>当前会话</span>
+            <strong>Codex</strong>
+            <span class="working">运行中</span>
+            <span class="task">读取项目文件</span>
+          </div>
+        </div>
+        <div class="screen-footer">每日用量 <span>Token · 工具调用</span></div>
+      </div>
+    </section>
+    <section id="setup" class="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">连接设备</h2>
+      <ol>
+        <li>下载并双击 <strong>VibeBoard.exe</strong>。</li>
+        <li>用 USB 接入已烧录 VibeBoard 固件的 ESP32-S3-Touch-LCD-3.5B，等待应用自动连接。</li>
+        <li>在 PC 面板查看已识别的工具；在设备上查看状态、调整亮度或读取 SD 离线记录。</li>
+      </ol>
+      <p class="note">Windows 通知是可选功能，需要安装通知监听组件并在 Windows 中授权。</p>
+    </section>
+  </main>
+</body>
+</html>
