@@ -1,52 +1,399 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="auto">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="VibeBoard 将本机 AI 工具的会话状态和用量同步到桌面小屏。">
-  <title>VibeBoard · AI 状态屏</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeBoard · AI 状态小屏</title>
+<meta name="description" content="把本机 AI 编程助手的运行状态投到一块 3.5 英寸小屏上。含 Windows / macOS / Linux 桌面端与 ESP32-S3 固件下载、刷机说明。">
+<meta name="theme-color" content="#0c0e12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b6cff'/><rect x='7' y='11' width='18' height='10' rx='2' fill='%23fff'/></svg>">
 </head>
 <body>
-  <header class="shell top">
-    <a class="wordmark" href="./"><span aria-hidden="true"></span>VibeBoard</a>
-    <a class="guide-link" href="#setup">连接指南</a>
-  </header>
-  <main class="shell">
-    <section class="hero" aria-labelledby="headline">
-      <div>
-        <h1 id="headline">桌面上的<br>AI 会话状态屏</h1>
-        <p>通过 USB 将本机智能体的运行状态、待处理提醒和每日用量同步到小屏。</p>
-        <a class="download" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/VibeBoard.exe">下载 Windows EXE <span aria-hidden="true">↓</span></a>
-        <p class="note">Windows x64 · 单文件运行 · 内置 Python 运行时</p>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-dot" aria-hidden="true"></span>
+      VibeBoard
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#how">原理</a>
+      <a href="#features">功能</a>
+      <a href="#download">下载</a>
+      <a href="#firmware">固件</a>
+      <a class="nav-gh" href="https://github.com/trueWangSyutung/vibeboard" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.87.88 2.33.67.07-.52.28-.88.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        源码
+      </a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+      <svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></g></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ───────────────────────── hero ───────────────────────── -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">ESP32-S3 · 480 × 320</p>
+      <h1>把 AI 助手的<br>状态放到桌面</h1>
+      <p class="lede">
+        多个编程助手同时跑的时候，谁在干活、谁在等你确认、谁刚挂了，全靠 Alt-Tab 猜。
+        这块 3.5 英寸小屏把它们摊开摆着，抬眼就有答案。
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#download">
+          下载桌面端
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 19h16"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#firmware">固件与刷机</a>
       </div>
-      <div class="screen" aria-hidden="true">
-        <div class="screen-top"><span><i></i> USB 已连接</span><span>VibeBoard</span></div>
-        <div class="screen-body">
-          <div class="sessions">
-            <div class="session selected"><strong>Codex</strong><small>执行工具</small></div>
-            <div class="session"><strong>WorkBuddy</strong><small>已完成</small></div>
-            <div class="session"><strong>DeepSeek Harness</strong><small>等待输入</small></div>
-          </div>
-          <div class="detail">
-            <span>当前会话</span>
-            <strong>Codex</strong>
-            <span class="working">运行中</span>
-            <span class="task">读取项目文件</span>
+      <p class="hero-meta">
+        <span class="tag" data-version>1.6.0</span>
+        <span>Windows · macOS · Linux</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>无需插件，直读本机会话文件</span>
+      </p>
+    </div>
+
+    <div class="hero-visual">
+      <div class="device" aria-hidden="true">
+        <div class="device-bezel">
+          <div class="screen">
+            <div class="screen-photo"></div>
+            <div class="screen-scrim"></div>
+            <div class="screen-clock">
+              <div class="sc-time">14:43</div>
+              <div class="sc-date">12 月 1 日 · 周一</div>
+              <div class="sc-row">
+                <span>6° 晴 · 北京</span>
+                <span class="sc-sep"></span>
+                <span>今日 12.4k tokens</span>
+              </div>
+            </div>
+            <div class="screen-status">
+              <span class="dot-live"></span> USB 已连接
+              <span class="sc-right">VB-D925-08FC</span>
+            </div>
           </div>
         </div>
-        <div class="screen-footer">每日用量 <span>Token · 工具调用</span></div>
+        <span class="device-led" aria-hidden="true"></span>
       </div>
-    </section>
-    <section id="setup" class="setup" aria-labelledby="setup-title">
-      <h2 id="setup-title">连接设备</h2>
-      <ol>
-        <li>下载并双击 <strong>VibeBoard.exe</strong>。</li>
-        <li>用 USB 接入已烧录 VibeBoard 固件的 ESP32-S3-Touch-LCD-3.5B，等待应用自动连接。</li>
-        <li>在 PC 面板查看已识别的工具；在设备上查看状态、调整亮度或读取 SD 离线记录。</li>
-      </ol>
-      <p class="note">Windows 通知是可选功能，需要安装通知监听组件并在 Windows 中授权。</p>
-    </section>
-  </main>
+      <p class="device-caption">ESP32-S3-Touch-LCD-3.5B · 电容触摸 · 16 MB Flash</p>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 原理 ───────────────────────── -->
+  <section id="how" class="section wrap">
+    <div class="section-head">
+      <h2>它不装插件，也不 hook</h2>
+      <p>电脑端只做三件事：读会话文件、归状态、发快照。设备端只认 <code>status</code> 一个字段，不认识任何 AI 工具。</p>
+    </div>
+
+    <ol class="flow">
+      <li class="flow-step">
+        <span class="flow-idx">01</span>
+        <h3>本地会话文件</h3>
+        <p>Codex、Claude Code、Kimi、通义灵码、Trae、Qoder、Cursor 各自写在本机的 <code>*.jsonl</code> 里，增量读，不改任何配置。</p>
+      </li>
+      <li class="flow-step">
+        <span class="flow-idx">02</span>
+        <h3>本机服务归状态</h3>
+        <p>常驻后台把每条会话收敛成 idle / working / needs_you / error / done 五态，顺带统计 token 与工具调用。</p>
+      </li>
+      <li class="flow-step">
+        <span class="flow-idx">03</span>
+        <h3>USB 一帧一帧发</h3>
+        <p>走 ESP32-S3 原生 USB CDC，UTF-8 单行 JSON 加换行，每秒一条完整快照，断线三秒屏幕上就提示。</p>
+      </li>
+      <li class="flow-step">
+        <span class="flow-idx">04</span>
+        <h3>小屏只管显示</h3>
+        <p>五个页面顶部 Tab 切换，有人等你时整屏变橙——点一下消警，回执再传回电脑。</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ───────────────────────── 功能 ───────────────────────── -->
+  <section id="features" class="section wrap">
+    <div class="section-head">
+      <h2>屏幕上的五个页面</h2>
+      <p>信息密度按「三米外能看清」设计，不是把网页缩到 480 宽。</p>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="11" width="18" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7" opacity=".55"/><rect x="3" y="18" width="12" height="3" rx="1.5" fill="currentColor" opacity=".35"/></svg>
+        </div>
+        <h3>看板</h3>
+        <p>左侧 12 个智能体卡片，色条标状态；右侧固定显示当前焦点的那一个，在做什么任务。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </div>
+        <h3>时钟</h3>
+        <p>96 px 大时间走板载 RTC，跟电脑对时；下面一行天气和今日用量。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="11" height="6" rx="1.5" fill="currentColor" opacity=".3"/><circle cx="18.5" cy="17" r="2.1" fill="currentColor"/></svg>
+        </div>
+        <h3>通知</h3>
+        <p>三个平台都能读系统通知：Windows 读通知库，macOS 读通知中心，Linux 旁听 D-Bus。未读橙色高亮。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 9h6M7 12.5h10M7 16h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </div>
+        <h3>新闻</h3>
+        <p>RSS 资讯列表，点进去看正文。正文按需从电脑端取，不占常规帧的带宽。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8.5" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>相册</h3>
+        <p>把照片裁成 480×294、压成 16 位色推到屏幕上当背景，时间与天气压在蒙版上。可按 5–180 分钟轮播。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5 4.5 7.2v4.3c0 4.2 3.1 7.6 7.5 9 4.4-1.4 7.5-4.8 7.5-9V7.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>双 OTA 与序列号</h3>
+        <p>两个 6 MB 应用槽，面板里推一次 <code>.bin</code> 就升级，写完自动重启切槽，失败仍从旧槽启动。序列号由 MAC 派生。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 下载 ───────────────────────── -->
+  <section id="download" class="section wrap">
+    <div class="section-head">
+      <h2>桌面端</h2>
+      <p>
+        单文件可执行，自带 Python 运行时，目标机器不用装环境。
+        <span class="muted">当前版本 <b data-version>1.6.0</b><span data-release-date></span></span>
+      </p>
+    </div>
+
+    <div class="dl-grid">
+      <article class="dl-card">
+        <div class="dl-head">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 5.6 10.4 4v7.3H3Zm0 12.8V12.7h7.4V20Zm8.6 1.6V12.7H21V21Zm0-15.9L21 3v8.3h-9.4Z"/></svg>
+          <div>
+            <h3>Windows</h3>
+            <p class="dl-sub">x64 · 单文件 exe</p>
+          </div>
+        </div>
+        <a class="btn btn-block" data-dl="win" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/VibeBoard-1.6.0-win-x64.exe">
+          下载 <span data-size="win"></span>
+        </a>
+        <p class="dl-note">双击即用，支持 Windows 10 1809 及以上。首次运行可能提示「未知发布者」，点「更多信息 → 仍要运行」，之后不会再问。</p>
+      </article>
+
+      <article class="dl-card">
+        <div class="dl-head">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16.4 12.8c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.6.6 2.6.6s1.7-1 2.4-2c.8-1.1 1.1-2.2 1.1-2.3 0 0-2.1-.8-2.1-3ZM14.3 6.3c.5-.7.9-1.6.8-2.6-.8 0-1.8.5-2.4 1.2-.5.6-.9 1.6-.8 2.5.9.1 1.8-.4 2.4-1.1Z"/></svg>
+          <div>
+            <h3>macOS</h3>
+            <p class="dl-sub">Apple 芯片 / Intel</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-block" data-dl="mac-arm" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/VibeBoard-1.6.0-macos-arm64.dmg">
+            arm64 <span data-size="mac-arm"></span>
+          </a>
+          <a class="btn btn-block" data-dl="mac-x64" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/VibeBoard-1.6.0-macos-x64.dmg">
+            Intel <span data-size="mac-x64"></span>
+          </a>
+        </div>
+        <div class="dl-tail">
+          <p class="dl-note">没有开发者签名，第一次要<strong>右键 → 打开</strong>；若提示「已损坏」，在终端执行：</p>
+          <div class="mini-code"><code>xattr -dr com.apple.quarantine /Applications/VibeBoard.app</code></div>
+        </div>
+      </article>
+
+      <article class="dl-card">
+        <div class="dl-head">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2.4c-5.3 0-9.6 4.3-9.6 9.6 0 4.2 2.7 7.8 6.5 9.1.5.1.7-.2.7-.5v-1.7c-2.6.6-3.2-1.3-3.2-1.3-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1-4.3-4.6 0-1 .4-1.9 1-2.5-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9 9 0 0 1 4.8 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.6 1 1.5 1 2.5 0 3.6-2.2 4.4-4.3 4.6.3.3.6.9.6 1.9v2.8c0 .3.2.6.7.5a9.6 9.6 0 0 0 6.5-9.1c0-5.3-4.3-9.6-9.6-9.6Z"/></svg>
+          <div>
+            <h3>Linux</h3>
+            <p class="dl-sub">deb / 免安装</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-block" data-dl="deb" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/vibeboard_1.6.0_amd64.deb">
+            .deb <span data-size="deb"></span>
+          </a>
+          <a class="btn btn-block" data-dl="tar" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/VibeBoard-1.6.0-linux-x64.tar.gz">
+            tar.gz <span data-size="tar"></span>
+          </a>
+        </div>
+        <p class="dl-note">deb 需要 glibc 2.39+（Ubuntu 24.04 及以上）。接小屏前先 <code>sudo usermod -aG dialout $USER</code> 再重新登录。</p>
+      </article>
+    </div>
+
+    <p class="dl-foot">
+      全部文件在 <a href="https://github.com/trueWangSyutung/VibeBoard-Release/releases" target="_blank" rel="noopener">Release 页面</a>，
+      历史版本也在那里。桌面端与固件版本号一一对应，混着用可能对不上协议。
+    </p>
+  </section>
+
+  <!-- ───────────────────────── 固件 ───────────────────────── -->
+  <section id="firmware" class="section wrap section-fw">
+    <div class="section-head">
+      <h2>固件</h2>
+      <p>跑在一块微雪的 ESP32-S3 开发板上。整片刷一次，之后就能在面板里推 <code>.bin</code> 升级。</p>
+    </div>
+
+    <div class="fw-top">
+      <article class="fw-card">
+        <h3>硬件</h3>
+        <dl class="spec">
+          <div><dt>开发板</dt><dd>ESP32-S3-Touch-LCD-3.5B<span class="src">微雪 Waveshare</span></dd></div>
+          <div><dt>主控</dt><dd>ESP32-S3-WROOM-1-N16R8</dd></div>
+          <div><dt>屏幕</dt><dd>3.5″ IPS · 480 × 320 · 电容触摸</dd></div>
+          <div><dt>内存</dt><dd>16 MB Flash · 8 MB PSRAM</dd></div>
+          <div><dt>电源</dt><dd>AXP2101，屏幕右上角显示电量</dd></div>
+          <div><dt>接口</dt><dd>USB-C，走原生 USB Serial/JTAG</dd></div>
+        </dl>
+      </article>
+
+      <article class="fw-card">
+        <h3>固件</h3>
+        <dl class="spec">
+          <div><dt>版本</dt><dd><b data-version>1.6.0</b> <span class="src">与桌面端同步</span></dd></div>
+          <div><dt>文件</dt><dd><code>VibeBoard-ESP32-S3-Touch-LCD-3.5B-*.bin</code></dd></div>
+          <div><dt>大小</dt><dd><span data-size="fw">3.5 MB</span>（含 bootloader + 分区表 + 应用）</dd></div>
+          <div><dt>序列号</dt><dd><code>VB-XXXX-XXXX</code>，由无线 MAC 后 4 字节派生</dd></div>
+          <div><dt>分区</dt><dd>双 OTA，<code>ota_0</code> / <code>ota_1</code> 各 6 MB</dd></div>
+          <div><dt>框架</dt><dd>ESP-IDF v6.0 · LVGL 8.4</dd></div>
+        </dl>
+        <a class="btn btn-block btn-accent" data-dl="fw" href="https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest/download/VibeBoard-ESP32-S3-Touch-LCD-3.5B-v1.6.0.bin">
+          下载固件 <span data-size="fw2">3.5 MB</span>
+        </a>
+      </article>
+    </div>
+
+    <!-- 分区表 -->
+    <div class="flashmap">
+      <div class="flashmap-head">
+        <h3>16 MB Flash 怎么分</h3>
+        <p>1.6.0 起改成双 OTA：应用从 <code>0x10000</code> 挪到 <code>0x20000</code>，两边各留 6 MB。</p>
+      </div>
+      <div class="fmap" role="img" aria-label="Flash 分区示意：bootloader 0x0、分区表 0x8000、nvs 0x9000、otadata 0xf000、ota_0 0x20000 起 6MB、ota_1 0x620000 起 6MB">
+        <div class="fmap-bar">
+          <span class="seg seg-boot" style="flex:2" title="bootloader 0x0"></span>
+          <span class="seg seg-part" style="flex:1" title="分区表 0x8000"></span>
+          <span class="seg seg-nvs" style="flex:2" title="nvs 0x9000"></span>
+          <span class="seg seg-ota" style="flex:1" title="otadata 0xf000"></span>
+          <span class="seg seg-app seg-a" style="flex:18" title="ota_0 0x20000 · 6MB">ota_0</span>
+          <span class="seg seg-app seg-b" style="flex:18" title="ota_1 0x620000 · 6MB">ota_1</span>
+          <span class="seg seg-free" style="flex:7" title="余量">未用</span>
+        </div>
+        <ul class="fmap-key">
+          <li><i class="k-boot"></i>bootloader <code>0x0</code></li>
+          <li><i class="k-part"></i>分区表 <code>0x8000</code></li>
+          <li><i class="k-nvs"></i>nvs <code>0x9000</code></li>
+          <li><i class="k-ota"></i>otadata <code>0xf000</code></li>
+          <li><i class="k-app"></i>应用槽 <code>0x20000</code> / <code>0x620000</code></li>
+        </ul>
+        <p class="fmap-note">示意图，前面几个小分区实际只占 128 KB，为了能看见刻意放大了。</p>
+      </div>
+    </div>
+
+    <!-- 刷机 -->
+    <div class="flash-how">
+      <div class="tabs" role="tablist" aria-label="刷机方式">
+        <button class="tab is-on" role="tab" aria-selected="true" aria-controls="panel-flash" id="tab-flash" data-tab="flash">首次刷机（整片）</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-ota" id="tab-ota" data-tab="ota">后续升级（面板 OTA）</button>
+      </div>
+
+      <div class="tab-panel" id="panel-flash" role="tabpanel" aria-labelledby="tab-flash">
+        <p class="step-note">从旧版本（应用在 <code>0x10000</code> 的单分区布局）升级，必须整片刷一次。</p>
+        <ol class="steps">
+          <li>
+            <h4>装 esptool</h4>
+            <div class="code" data-code="pip install esptool"><button class="copy" type="button">复制</button><pre><code>pip install esptool</code></pre></div>
+          </li>
+          <li>
+            <h4>插上板子，确认端口</h4>
+            <p>Windows 是 <code>COM4</code> 这类，macOS 是 <code>/dev/cu.usbmodem*</code>，Linux 是 <code>/dev/ttyACM0</code>。</p>
+          </li>
+          <li>
+            <h4>写整片</h4>
+            <div class="code" data-code="esptool --chip esp32s3 -p COM4 -b 921600 write-flash 0x0 VibeBoard-ESP32-S3-Touch-LCD-3.5B-v1.6.0.bin"><button class="copy" type="button">复制</button><pre><code>esptool --chip esp32s3 -p COM4 -b 921600 \
+  write-flash 0x0 VibeBoard-ESP32-S3-Touch-LCD-3.5B-v1.6.0.bin</code></pre></div>
+            <p class="hint">macOS / Linux 把 <code>-p COM4</code> 换成实际端口。</p>
+          </li>
+          <li>
+            <h4>看到屏幕亮起</h4>
+            <p>首屏是「链路断开」，插上电脑端就跑起来了。设置页能看到固件版本、序列号和当前分区。</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="tab-panel" id="panel-ota" role="tabpanel" aria-labelledby="tab-ota" hidden>
+        <ol class="steps">
+          <li>
+            <h4>打开面板 → 相册与固件</h4>
+            <p>桌面端侧栏里，「推固件」会列出本机可选的 <code>.bin</code>。</p>
+          </li>
+          <li>
+            <h4>选文件，点推送</h4>
+            <p>8 KB 一块写进另一块空闲分区，屏幕上显示百分比进度，全程约 20–30 秒。</p>
+          </li>
+          <li>
+            <h4>自动重启切槽</h4>
+            <p>校验通过后写 otadata 并重启；新固件启动不了，bootloader 会回落到旧分区，不会变砖。</p>
+          </li>
+        </ol>
+        <p class="hint">OTA 只换应用，不动 bootloader 和分区表。改过分区布局的版本（比如 1.5 → 1.6）仍然要整片刷。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 免责 ───────────────────────── -->
+  <section class="section wrap">
+    <div class="disclaimer">
+      <h2>写在前面</h2>
+      <ul>
+        <li>这是个人项目，与乐鑫（Espressif）、微雪（Waveshare）没有隶属或授权关系，硬件问题请找原厂。</li>
+        <li>固件按「现状」提供，不承诺适用性。刷机有风险：写错分区、断电、买到改版板子都可能让设备起不来，后果自负。</li>
+        <li>电脑端只读本机已有的文件，不外传。相册副本存在本地 <code>%APPDATA%\VibeBoard\album</code>。</li>
+        <li>桌面端代码公开在 <a href="https://github.com/trueWangSyutung/vibeboard" target="_blank" rel="noopener">trueWangSyutung/vibeboard</a>，可以自己构建。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      VibeBoard <span class="muted">· AI 状态小屏</span>
+    </div>
+    <nav class="foot-links" aria-label="相关链接">
+      <a href="https://github.com/trueWangSyutung/vibeboard" target="_blank" rel="noopener">源码</a>
+      <a href="https://github.com/trueWangSyutung/vibeboard/blob/main/docs/%E6%8A%80%E6%9C%AF%E6%96%87%E6%A1%A3.md" target="_blank" rel="noopener">技术文档</a>
+      <a href="https://github.com/trueWangSyutung/VibeBoard-Release/releases" target="_blank" rel="noopener">全部版本</a>
+      <a href="https://github.com/trueWangSyutung/vibeboard/issues" target="_blank" rel="noopener">反馈</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
