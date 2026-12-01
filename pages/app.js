@@ -101,6 +101,14 @@
     } catch (e) { /* 存不下就算了 */ }
   }
 
+  /* 拿不到版本信息时，静态链接里的版本号可能已经过时（latest 会指向新版本，
+     文件名却还是旧的），统一退到 Release 页面，至少不会 404。 */
+  function degrade() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-dl]"), function (a) {
+      a.href = "https://github.com/trueWangSyutung/VibeBoard-Release/releases/latest";
+    });
+  }
+
   var cached = readCache();
   if (cached) {
     fill(cached);
@@ -108,13 +116,11 @@
     fetch(API, { headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !data.assets) return;
+        if (!data || !data.assets) { degrade(); return; }
         fill(data);
         writeCache(data);
       })
-      .catch(function () {
-        /* 拉不到就保留 HTML 里写死的链接和版本号 */
-      });
+      .catch(degrade);
   }
 
   /* ── 刷机方式切换 ─────────────────────────────────────── */
